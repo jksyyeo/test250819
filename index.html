@@ -1,2 +1,201 @@
-<strong>hello</strong> world!!
-<iframe width="752" height="432" src="https://www.youtube.com/embed/PMwWxmrQSGE?list=RDPMwWxmrQSGE" title="G-DRAGON - A BOY(소년이여) M/V" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>원소 혼합 게임</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;700&display=swap');
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f0f4f8; /* Light gray background */
+        }
+        .text-shadow {
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.1);
+        }
+    </style>
+</head>
+<body class="bg-gray-100 min-h-screen flex items-center justify-center p-4">
+    <div class="bg-white p-8 rounded-3xl shadow-2xl max-w-lg w-full text-center border-4 border-gray-200">
+        <h1 class="text-4xl font-bold text-gray-800 mb-2 text-shadow">
+            원소 혼합 게임
+        </h1>
+        <p class="text-lg text-gray-600 mb-6">
+            두 가지 원소를 섞어 새로운 물질을 만들어 보세요!
+        </p>
+        
+        <!-- Target Compound Display -->
+        <div class="mb-6 p-4 rounded-xl border-2 border-dashed border-gray-300">
+            <p class="text-gray-700 text-lg font-semibold mb-2">만들어야 할 물질:</p>
+            <div id="targetCompound" class="w-32 h-16 mx-auto rounded-lg shadow-inner border-2 border-gray-400"></div>
+            <p id="targetCompoundName" class="mt-2 text-xl font-bold text-gray-800"></p>
+        </div>
+
+        <!-- Mixing Bowl -->
+        <div class="mb-8 relative">
+            <p class="text-gray-700 text-lg font-semibold mb-2">원소를 섞는 그릇:</p>
+            <div id="mixingBowl" class="w-48 h-48 mx-auto rounded-full shadow-inner border-4 border-gray-400 bg-gray-200 transition-colors duration-500"></div>
+            <p id="mixedCompoundName" class="mt-2 text-md text-gray-500 font-medium"></p>
+        </div>
+
+        <!-- Element Buttons -->
+        <div class="grid grid-cols-3 gap-4 mb-6">
+            <button id="waterBtn" class="element-btn bg-blue-500 hover:bg-blue-600 active:bg-blue-700 text-white font-bold py-3 px-4 rounded-2xl shadow-lg transition-transform transform hover:scale-105">
+                물
+            </button>
+            <button id="sandBtn" class="element-btn bg-yellow-600 hover:bg-yellow-700 active:bg-yellow-800 text-white font-bold py-3 px-4 rounded-2xl shadow-lg transition-transform transform hover:scale-105">
+                모래
+            </button>
+            <button id="airBtn" class="element-btn bg-gray-300 hover:bg-gray-400 active:bg-gray-500 text-gray-800 font-bold py-3 px-4 rounded-2xl shadow-lg transition-transform transform hover:scale-105">
+                공기
+            </button>
+            <button id="fireBtn" class="element-btn bg-red-600 hover:bg-red-700 active:bg-red-800 text-white font-bold py-3 px-4 rounded-2xl shadow-lg transition-transform transform hover:scale-105">
+                불
+            </button>
+            <button id="plantBtn" class="element-btn bg-green-500 hover:bg-green-600 active:bg-green-700 text-white font-bold py-3 px-4 rounded-2xl shadow-lg transition-transform transform hover:scale-105">
+                식물
+            </button>
+            <button id="metalBtn" class="element-btn bg-gray-600 hover:bg-gray-700 active:bg-gray-800 text-white font-bold py-3 px-4 rounded-2xl shadow-lg transition-transform transform hover:scale-105">
+                금속
+            </button>
+        </div>
+
+        <!-- Feedback Message -->
+        <div id="messageBox" class="text-center p-3 h-12 mb-4 rounded-xl font-bold"></div>
+
+        <!-- Reset Button -->
+        <button id="resetBtn" class="w-full bg-indigo-500 hover:bg-indigo-600 text-white font-bold py-3 rounded-2xl shadow-lg transition-transform transform hover:scale-105">
+            다시 하기
+        </button>
+    </div>
+
+    <script>
+        // DOM elements
+        const targetCompoundDiv = document.getElementById('targetCompound');
+        const targetCompoundNameP = document.getElementById('targetCompoundName');
+        const mixingBowlDiv = document.getElementById('mixingBowl');
+        const messageBoxDiv = document.getElementById('messageBox');
+        const resetBtn = document.getElementById('resetBtn');
+        const elementButtons = document.querySelectorAll('.element-btn');
+
+        // Data for elements and compounds
+        const elements = {
+            water: { hex: '#3B82F6', name: '물' },
+            sand: { hex: '#D97706', name: '모래' },
+            air: { hex: '#D1D5DB', name: '공기' },
+            fire: { hex: '#DC2626', name: '불' },
+            plant: { hex: '#10B981', name: '식물' },
+            metal: { hex: '#6B7280', name: '금속' },
+        };
+
+        const compounds = {
+            mud: { hex: '#8B5C3C', name: '진흙', combination: ['water', 'sand'] },
+            cloud: { hex: '#BDBDBA', name: '구름', combination: ['water', 'air'] },
+            dust: { hex: '#A16A46', name: '먼지', combination: ['sand', 'air'] },
+            steam: { hex: '#A2D2FF', name: '증기', combination: ['water', 'fire'] },
+            glass: { hex: '#C7EEFF', name: '유리', combination: ['sand', 'fire'] },
+            energy: { hex: '#FDBA74', name: '에너지', combination: ['air', 'fire'] },
+            swamp: { hex: '#4C6A2E', name: '늪', combination: ['water', 'plant'] },
+            desert: { hex: '#F5C953', name: '사막', combination: ['sand', 'plant'] },
+            oxygen: { hex: '#E0F2FE', name: '산소', combination: ['air', 'plant'] },
+            lava: { hex: '#EF4444', name: '용암', combination: ['fire', 'metal'] },
+            rust: { hex: '#B91C1C', name: '녹', combination: ['water', 'metal'] },
+            rust2: { hex: '#B91C1C', name: '녹', combination: ['air', 'metal'] },
+            rust3: { hex: '#B91C1C', name: '녹', combination: ['plant', 'metal'] },
+        };
+
+        // Game state variables
+        let currentMixed = [];
+        let targetCompound;
+
+        /**
+         * Starts a new round of the game.
+         */
+        function startNewRound() {
+            currentMixed = [];
+            mixingBowlDiv.style.backgroundColor = '#E5E7EB';
+            messageBoxDiv.textContent = '';
+            messageBoxDiv.style.backgroundColor = 'transparent';
+
+            // Randomly select a target compound from the list of valid compounds
+            const validCompoundKeys = Object.keys(compounds);
+            const randomKey = validCompoundKeys[Math.floor(Math.random() * validCompoundKeys.length)];
+            targetCompound = compounds[randomKey];
+
+            // Display the target compound and its name
+            targetCompoundDiv.style.backgroundColor = targetCompound.hex;
+            targetCompoundNameP.textContent = `${targetCompound.name}`;
+
+            // Enable all element buttons
+            elementButtons.forEach(btn => btn.disabled = false);
+        }
+
+        /**
+         * Handles the click event on an element button.
+         * @param {Event} event - The click event object.
+         */
+        function handleElementClick(event) {
+            // Check if two elements have already been mixed
+            if (currentMixed.length >= 2) return;
+
+            // Get the element ID from the button's ID (e.g., 'waterBtn' -> 'water')
+            const elementId = event.target.id.replace('Btn', '');
+            
+            // Add the element to the current mixed array
+            currentMixed.push(elementId);
+            
+            // Visually update the mixing bowl
+            if (currentMixed.length === 1) {
+                mixingBowlDiv.style.backgroundColor = elements[currentMixed[0]].hex;
+            } else if (currentMixed.length === 2) {
+                // When two elements are mixed, check the combination
+                const combination = currentMixed.sort().join('-');
+                
+                let isCorrectCombination = false;
+                let finalCompoundHex = '#E5E7EB'; // Default color
+                let foundCompound = null;
+
+                for (const key in compounds) {
+                    const sortedCombination = compounds[key].combination.sort().join('-');
+                    if (combination === sortedCombination) {
+                        isCorrectCombination = true;
+                        foundCompound = compounds[key];
+                        finalCompoundHex = foundCompound.hex;
+                        break;
+                    }
+                }
+                
+                // Update the mixing bowl's color to the final compound color
+                mixingBowlDiv.style.backgroundColor = finalCompoundHex;
+                checkAnswer(foundCompound);
+            }
+        }
+
+        /**
+         * Checks if the mixed compound is the correct answer and displays feedback.
+         * @param {object} mixedCompound - The compound object found from the combination.
+         */
+        function checkAnswer(mixedCompound) {
+            // Compare the final compound with the target compound
+            if (mixedCompound && mixedCompound.name === targetCompound.name) {
+                messageBoxDiv.textContent = `정답! ${targetCompound.name}을(를) 만들었어요!`;
+                messageBoxDiv.className = 'text-center p-3 h-12 mb-4 rounded-xl font-bold bg-green-200 text-green-800';
+            } else {
+                messageBoxDiv.textContent = '실패! 올바른 조합이 아니에요.';
+                messageBoxDiv.className = 'text-center p-3 h-12 mb-4 rounded-xl font-bold bg-red-200 text-red-800';
+            }
+        }
+
+        // Set up event listeners
+        elementButtons.forEach(button => {
+            button.addEventListener('click', handleElementClick);
+        });
+
+        resetBtn.addEventListener('click', startNewRound);
+
+        // Start the game on page load
+        window.onload = startNewRound;
+    </script>
+</body>
+</html>
